@@ -61,13 +61,23 @@ final class Engine {
     private var watcher: DirWatcher?
     private let work = DispatchQueue(label: "usagebar.fetch", qos: .utility)
 
-    private let stateFile: String                // FSEvents reports resolved paths
+    // .claude.json, as FSEvents reports it (resolved). With the default
+    // config dir it lives in the home dir, outside the watched dir, so it is
+    // checked (by mtime) on every event batch instead.
+    private let stateFile: String
+    private let stateWatched: Bool
+    private var stateModified: Date?
 
     init(config: ClaudeConfig) {
         self.config = config
-        let real = realpath(config.dir, nil)
-        stateFile = (real.map { String(cString: $0) } ?? config.dir) + "/.claude.json"
-        free(real)
+        func resolved(_ path: String) -> String {
+            guard let real = realpath(path, nil) else { return path }
+            defer { free(real) }
+            return String(cString: real)
+        }
+        let file = config.stateFile as NSString
+        stateFile = resolved(file.deletingLastPathComponent) + "/" + file.lastPathComponent
+        stateWatched = stateFile.hasPrefix(resolved(config.dir) + "/")
     }
 
     func start() {
@@ -80,6 +90,7 @@ final class Engine {
 
     private func filesChanged(_ paths: [String]) {
         var activity = false
+        if !stateWatched { adoptClaudeCache() }
         for path in paths {
             if path == stateFile { adoptClaudeCache() }
             else if path.hasSuffix(".jsonl") && path.contains("/projects/") { activity = true }
@@ -91,7 +102,10 @@ final class Engine {
     }
 
     private func adoptClaudeCache() {
-        guard let cached = cachedUsage(stateFile: config.stateFile),
+        let modified = (try? FileManager.default.attributesOfItem(atPath: stateFile)[.modificationDate]) as? Date
+        guard modified != stateModified else { return }
+        stateModified = modified
+        guard let cached = cachedUsage(stateFile: stateFile),
               cached.fetchedAt > (usage?.fetchedAt ?? .distantPast) else { return }
         // Claude Code's read used the same token budget and covers activity
         // up to its fetch time.
@@ -165,8 +179,8 @@ final class Engine {
         case .failed(let why): log?("endpoint read failed: " + why)
         }
         switch result {
-        case .usage(let fresh):
-            problem = nil
+        case .usage(let fresh, let note):
+            problem = note
             rejectedToken = nil
             gap = max(Engine.minGap, gap - 15)
             if fresh.fetchedAt > (usage?.fetchedAt ?? .distantPast) { apply(fresh, source: "usage endpoint") }
@@ -175,9 +189,9 @@ final class Engine {
             gap = min(gap * 2, 600)   // other Claude Code sessions share this budget
             dirtySince = dirtySince ?? covered
             problem = "Rate limited until " + clock(until)
-        case .signInNeeded(let token):
+        case .signInNeeded(let token, let message):
             rejectedToken = token
-            problem = "Claude Code sign-in expired; run claude to sign in"
+            problem = message
         case .failed(let message):
             problem = message
             dirtySince = dirtySince ?? covered
@@ -194,30 +208,59 @@ final class Engine {
 
     // Credential handling: refresh an expired token first; on 401 refresh
     // once and retry, without ever looping. A credential that was rejected
-    // is not used again until Claude Code stores a new one.
+    // is not used again until Claude Code stores a new one. When usagebar
+    // can't refresh safely it waits for Claude Code to (read-only).
     static func read(_ config: ClaudeConfig, rejected: String?) -> FetchResult {
-        guard var credential = readCredential(config) else { return .failed("Claude Code credential not found in \(config.dir)") }
-        if credential.accessToken == rejected { return .signInNeeded(token: credential.accessToken) }
-        if credential.expired {
-            switch refreshCredential(config, force: false) {
-            case .rejected: return .signInNeeded(token: credential.accessToken)
-            case .failed(let why): return .failed(why)
-            case .busy: return .failed("Claude Code is refreshing its sign-in; retrying")
-            case .refreshed, .notNeeded: break
+        var token: String, note: String?
+        if case .unsaved(let kept)? = retryPendingSave(config) {
+            token = kept; note = unsavedNote
+        } else {
+            switch readCredential(config) {
+            case .missing: return .failed("Claude Code credential not found for " + (config.dir as NSString).abbreviatingWithTildeInPath)
+            case .unreadable(let why): return .failed("Cannot read Claude Code's credential: " + why)
+            case .found(let credential):
+                if credential.accessToken == rejected { return .signInNeeded(token: credential.accessToken, message: signInMessage) }
+                token = credential.accessToken
+                if credential.expired {
+                    switch renew(config, force: false, failing: token) {
+                    case .token(let fresh, let why): token = fresh; note = why
+                    case .stop(let result): return result
+                    }
+                }
             }
-            guard let renewed = readCredential(config), !renewed.expired else { return .failed("refreshed credential was not saved") }
-            credential = renewed
         }
-        let first = fetchUsage(token: credential.accessToken)
-        guard case .signInNeeded = first else { return first }
-        switch refreshCredential(config, force: true, staleToken: credential.accessToken) {
-        case .rejected: return first
-        case .failed(let why): return .failed(why)
-        case .busy: return .failed("Claude Code is refreshing its sign-in; retrying")
-        case .refreshed, .notNeeded: break
+        let first = fetchUsage(token: token)
+        guard case .signInNeeded = first else { return first.noting(note) }
+        switch renew(config, force: true, failing: token) {
+        case .token(let fresh, let why) where fresh != token: return fetchUsage(token: fresh).noting(why)
+        case .token: return first
+        case .stop(let result): return result
         }
-        guard let renewed = readCredential(config), renewed.accessToken != credential.accessToken else { return first }
-        return fetchUsage(token: renewed.accessToken)
+    }
+
+    private enum Renewal { case token(String, note: String?), stop(FetchResult) }
+
+    private static func renew(_ config: ClaudeConfig, force: Bool, failing token: String) -> Renewal {
+        switch refreshCredential(config, force: force, staleToken: token) {
+        case .rejected: return .stop(.signInNeeded(token: token, message: signInMessage))
+        case .readOnly(let why):
+            let message = "Waiting for Claude Code to refresh its sign-in (" + why + ")"
+            // A rejected token isn't tried again until Claude Code stores a new one.
+            return .stop(force ? .signInNeeded(token: token, message: message) : .failed(message))
+        case .busy: return .stop(.failed("Claude Code is refreshing its sign-in; retrying"))
+        case .failed(let why): return .stop(.failed(why))
+        case .unsaved(let kept): return .token(kept, note: unsavedNote)
+        case .refreshed, .notNeeded:
+            guard case .found(let renewed) = readCredential(config), !renewed.expired else { return .stop(.failed("refreshed credential was not saved")) }
+            return .token(renewed.accessToken, note: nil)
+        }
+    }
+}
+
+extension FetchResult {
+    func noting(_ note: String?) -> FetchResult {
+        guard let note, case .usage(let usage, _) = self else { return self }
+        return .usage(usage, note: note)
     }
 }
 

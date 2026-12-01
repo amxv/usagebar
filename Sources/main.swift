@@ -7,14 +7,24 @@ func argument(_ flag: String) -> String? {
 
 if let dir = argument("--self-test") { exit(selfTest(fixtures: dir) ? 0 : 1) }
 
+#if USAGEBAR_TESTS
+// Test builds only: lets Tests/ scripts check they have one, and drive Start at Login.
+if args.contains("--test-build") { print("usagebar test build"); exit(0) }
+if let change = argument("--login-item") {
+    do { if change != "status" { try StartAtLogin.set(change == "on") } } catch { print("error: \(error)") }
+    print("start at login: \(StartAtLogin.current)"); exit(0)
+}
+#endif
+
 let config = ClaudeConfig.resolve(override: argument("--config-dir"), remember: !args.contains("--once"))
 
 // One endpoint read through the app's real credential path; prints % left
 // per window as JSON. Never prints credentials.
 if args.contains("--once") {
-    fputs("config dir: \(config.dir)\n", stderr)
+    fputs("config dir: \(config.dir)\nkeychain service: \(config.keychainService)\n", stderr)
     switch Engine.read(config, rejected: nil) {
-    case .usage(let usage):
+    case .usage(let usage, let note):
+        if let note { fputs(note + "\n", stderr) }
         let rows = usage.windows.map { w -> [String: Any] in
             ["key": w.key, "title": w.title, "used": w.used ?? NSNull(), "left": w.leftText,
              "resets_at": w.resetsAt.map { ISO8601DateFormatter().string(from: $0) } ?? NSNull()]
@@ -23,7 +33,7 @@ if args.contains("--once") {
         let out = try! JSONSerialization.data(withJSONObject: ["headline": headline, "windows": rows], options: [.prettyPrinted, .sortedKeys])
         print(String(decoding: out, as: UTF8.self)); exit(0)
     case .rateLimited(let until): fputs("rate limited until \(until)\n", stderr)
-    case .signInNeeded: fputs("sign-in needed: run claude to sign in\n", stderr)
+    case .signInNeeded(_, let message): fputs("sign-in needed: " + message + "\n", stderr)
     case .failed(let why): fputs(why + "\n", stderr)
     }
     exit(1)

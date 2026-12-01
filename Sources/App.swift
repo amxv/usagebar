@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let engine: Engine
@@ -63,9 +64,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let styleItem = NSMenuItem(title: "Menu Bar Style", action: nil, keyEquivalent: "")
         styleItem.submenu = styles
         menu.addItem(styleItem)
+        let login = StartAtLogin.current
+        let loginItem = action(login == .needsApproval ? "Start at Login (allow in System Settings…)" : "Start at Login") { [weak self] in
+            self?.toggleStartAtLogin()
+        }
+        loginItem.state = login == .on ? .on : login == .needsApproval ? .mixed : .off
+        menu.addItem(loginItem)
         menu.addItem(label("Claude config: " + (engine.config.dir as NSString).abbreviatingWithTildeInPath))
         menu.addItem(.separator())
         menu.addItem(action("Quit usagebar", key: "q") { NSApp.terminate(nil) })
+    }
+
+    private func toggleStartAtLogin() {
+        let before = StartAtLogin.current
+        do {
+            if before != .needsApproval { try StartAtLogin.set(before == .off) }
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "Could not change Start at Login"
+            alert.informativeText = error.localizedDescription
+            NSApp.activate(ignoringOtherApps: true)
+            alert.runModal()
+        }
+        if StartAtLogin.current == .needsApproval { SMAppService.openSystemSettingsLoginItems() }
     }
 
     private func label(_ text: String) -> NSMenuItem {

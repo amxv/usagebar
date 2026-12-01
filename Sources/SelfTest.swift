@@ -1,7 +1,8 @@
 import AppKit
 
 // `usagebar --self-test Tests`: fixture checks for the parser, the two-number
-// headline, Claude Code's cached copy, token rotation and Retry-After.
+// headline, Claude Code's cached copy, token rotation, refresh safety
+// rules, config-dir resolution, Retry-After and Start at Login state.
 func selfTest(fixtures dir: String) -> Bool {
     var failures = 0
     func check(_ name: String, _ ok: Bool) {
@@ -57,24 +58,23 @@ func selfTest(fixtures dir: String) -> Bool {
     let stored: [String: Any] = ["mcpOAuth": ["x": ["accessToken": "m"]],
         "claudeAiOauth": ["accessToken": "old", "refreshToken": "r1", "expiresAt": 1, "scopes": ["user:inference"], "subscriptionType": "max"]]
     let now = Date(timeIntervalSince1970: 1_000_000)
-    let response = Data("{\"access_token\":\"new\",\"refresh_token\":\"r2\",\"expires_in\":3600}".utf8)
-    let rotated = rotatedCredential(stored, response: response, now: now).flatMap { decodeCredential($0, service: nil) }
+    func rotate(_ body: String) -> Credential? {
+        rotatedCredential(stored, response: Data(body.utf8), now: now).map { Credential(root: $0, source: .file(path: "")) }
+    }
+    let rotated = rotate("{\"access_token\":\"new\",\"refresh_token\":\"r2\",\"expires_in\":3600}")
     check("rotation: tokens and expiry updated", rotated?.accessToken == "new" && rotated?.refreshToken == "r2"
           && rotated?.expiresAt == now.addingTimeInterval(3600))
     check("rotation: other fields preserved", rotated?.oauth["subscriptionType"] as? String == "max"
           && rotated?.oauth["scopes"] as? [String] == ["user:inference"] && rotated?.root["mcpOAuth"] != nil)
-    let keep = rotatedCredential(stored, response: Data("{\"access_token\":\"new\",\"expires_in\":3600}".utf8), now: now)
-        .flatMap { decodeCredential($0, service: nil) }
-    check("rotation: refresh token kept when not rotated", keep?.refreshToken == "r1")
-    check("rotation: invalid response rejected", rotatedCredential(stored, response: Data("{\"expires_in\":3600}".utf8), now: now) == nil)
+    check("rotation: refresh token kept when not rotated", rotate("{\"access_token\":\"new\",\"expires_in\":3600}")?.refreshToken == "r1")
+    check("rotation: invalid response rejected", rotate("{\"expires_in\":3600}") == nil)
 
+    credentialChecks(check)
     check("retry-after seconds", retryDate("120", now: now) == now.addingTimeInterval(120))
     check("retry-after missing -> 5 min", retryDate(nil, now: now) == now.addingTimeInterval(300))
     check("retry-after 0 or tiny -> 5 min", retryDate("0", now: now) == now.addingTimeInterval(300) && retryDate("5", now: now) == now.addingTimeInterval(300))
     check("retry-after capped at 1h", retryDate("99999", now: now) == now.addingTimeInterval(3600))
     check("retry-after HTTP date", retryDate("Mon, 12 Jan 1970 13:56:40 GMT", now: now) == now.addingTimeInterval(600))
-    check("keychain service for a custom config dir", ClaudeConfig(dir: "/Users/ashray/.gg/claude", isDefault: false).keychainServices == ["Claude Code-credentials-423026d1"])
-    check("keychain service for the default config dir", ClaudeConfig(dir: "/x/.claude", isDefault: true).keychainServices.first == "Claude Code-credentials")
     check("bars image", barsImage([82, nil]).isTemplate)
     let suite = "usagebar-selftest-\(getpid())"
     if let prefs = UserDefaults(suiteName: suite) {
@@ -85,6 +85,10 @@ func selfTest(fixtures dir: String) -> Bool {
         check("style: unknown value falls back to bars", BarStyle.stored(in: prefs) == .bars)
         prefs.removePersistentDomain(forName: suite)
     }
+    check("start at login: enabled is on", StartAtLogin.state(.enabled) == .on)
+    check("start at login: needs approval", StartAtLogin.state(.requiresApproval) == .needsApproval)
+    check("start at login: not registered or not found is off",
+          StartAtLogin.state(.notRegistered) == .off && StartAtLogin.state(.notFound) == .off)
 
     print(failures == 0 ? "self-test passed" : "self-test: \(failures) failed")
     return failures == 0
