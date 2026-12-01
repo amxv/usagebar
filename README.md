@@ -3,6 +3,13 @@
 A tiny native macOS menu bar app (AppKit, under 300 KB) that shows how much of your Claude Code
 subscription is left.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/menubar-dark.png">
+    <img src=".github/readme/menubar-light.png" width="292" alt="usagebar's two fill bars in the macOS menu bar, with its menu open showing Weekly 82% left and Weekly Fable 80% left">
+  </picture>
+</p>
+
 **Docs: https://usagebar.ashray.xyz**
 
 ```sh
