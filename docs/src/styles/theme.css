@@ -1,0 +1,115 @@
+/* usagebar: warm paper, ink, and the three level colours the app itself uses
+   (green, yellow below 25% left, red below 10% left). */
+:root, :root[data-theme='light'] {
+  --bg: #f3f0e7;
+  --surface: #fbfaf5;
+  --surface-muted: #ebe7db;
+  --surface-subtle: #e6e1d3;
+  --surface-hover: #e0dacb;
+  --surface-strong: #fffefa;
+  --ink: #15140f;
+  --muted: #5f5b4f;
+  --line: #d6d0bf;
+  --accent: #15140f;
+  --signal: #1d7a43;
+  --lvl-green: #2fb85a;
+  --lvl-yellow: #e5a800;
+  --lvl-red: #e5443a;
+  --code-bg: #ebe7db;
+  --code-header-bg: #e1dccd;
+  --code-ink: #1e1d17;
+  --code-muted: #6d6a5e;
+  --code-line: #d2cbb8;
+  --code-button-bg: #f6f3ea;
+  --code-button-hover: #fffefa;
+  --code-button-line: #cbc4b0;
+  --code-button-ink: #545044;
+  --code-button-strong: #15140f;
+  --font-sans: 'Archivo Variable', 'Helvetica Neue', sans-serif;
+  --font-heading: 'Archivo Variable', 'Helvetica Neue', sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, Menlo, monospace;
+  --shadow-lg: 0 40px 90px -30px rgba(40, 33, 10, .35), 0 12px 30px -12px rgba(40, 33, 10, .18);
+  /* macOS surfaces, used by the product renders */
+  --mac-bar: rgba(246, 244, 238, .78);
+  --mac-bar-ink: #1d1d1f;
+  --mac-menu: rgba(242, 241, 237, .92);
+  --mac-menu-ink: #1d1d1f;
+  --mac-menu-muted: rgba(0, 0, 0, .5);
+  --mac-menu-track: rgba(0, 0, 0, .1);
+  --mac-menu-line: rgba(0, 0, 0, .1);
+  --mac-highlight: rgba(0, 0, 0, .1);
+}
+:root[data-theme='dark'] {
+  --bg: #11100d;
+  --surface: #191814;
+  --surface-muted: #1f1e19;
+  --surface-subtle: #26251f;
+  --surface-hover: #2d2c25;
+  --surface-strong: #1c1b16;
+  --ink: #f1ede1;
+  --muted: #a9a493;
+  --line: #34322a;
+  --accent: #f1ede1;
+  --signal: #5ee08f;
+  --code-bg: #1b1a16;
+  --code-header-bg: #23221c;
+  --code-ink: #efebdf;
+  --code-muted: #a19d8e;
+  --code-line: #36342b;
+  --code-button-bg: #23221c;
+  --code-button-hover: #2b2a23;
+  --code-button-line: #3f3d33;
+  --code-button-ink: #c9c4b3;
+  --code-button-strong: #ffffff;
+  --shadow-lg: 0 40px 90px -30px rgba(0, 0, 0, .8), 0 12px 30px -12px rgba(0, 0, 0, .5);
+  --mac-bar: rgba(30, 30, 28, .72);
+  --mac-bar-ink: #f5f5f7;
+  --mac-menu: rgba(44, 44, 42, .9);
+  --mac-menu-ink: #f5f5f7;
+  --mac-menu-muted: rgba(255, 255, 255, .5);
+  --mac-menu-track: rgba(255, 255, 255, .12);
+  --mac-menu-line: rgba(255, 255, 255, .12);
+  --mac-highlight: rgba(255, 255, 255, .16);
+}
+
+html { font-size: 15px; scroll-padding-top: 6.5rem; }
+body { line-height: 1.6; font-stretch: 100%; }
+::selection { background: var(--lvl-green); color: #0d1a10; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+.shell { width: min(1200px, calc(100% - 4rem)); }
+
+/* Header and footer */
+.site-header { border-bottom: 1px solid var(--line); }
+.site-header__inner { min-height: 4.6rem; }
+.site-nav__index { display: none; }
+.brand__logo, .footer-brand__logo { width: 2rem; height: 2rem; }
+.brand__name, .footer-brand { font-family: var(--font-heading); font-weight: 760; font-stretch: 112%; letter-spacing: -.035em; }
+.brand__name { font-size: 1.45rem; }
+.brand__strapline { font-family: var(--font-mono); font-size: .58rem; letter-spacing: 0; color: var(--muted); }
+.site-nav__link { font-weight: 600; }
+.site-nav__link:hover, .site-nav__link.is-active { color: var(--signal); }
+.site-footer { margin-top: 0; border-top: 1px solid var(--line); background: var(--surface-muted); }
+.site-footer__mast > p { font-family: var(--font-heading); font-weight: 600; font-stretch: 110%; }
+.skip-link { position: fixed; z-index: 500; top: -10rem; left: 1rem; background: var(--ink); color: var(--bg); padding: .7rem 1.3rem; }
+.skip-link:focus { top: 1rem; }
+
+/* Shared bits */
+.kicker, .section-label { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .04em; text-transform: uppercase; font-weight: 500; color: var(--muted); }
+.ub-button { display: inline-flex; align-items: center; gap: 1.4rem; min-height: 3rem; padding: .75rem 1.15rem; border-radius: .55rem; border: 1px solid var(--line); font-weight: 680; font-size: .92rem; text-decoration: none; transition: transform .18s ease, background .18s ease, color .18s ease; }
+.ub-button:hover { transform: translateY(-2px); text-decoration: none; }
+.ub-button--primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.ub-button--primary:hover { background: var(--lvl-green); border-color: var(--lvl-green); color: #0d1a10; }
+.ub-button--ghost { background: transparent; color: var(--ink); }
+.ub-button--ghost:hover { background: var(--surface); color: var(--signal); }
+
+/* Docs */
+.docs-index-hero { padding-block: 5rem 2.5rem; }
+.docs-index-hero h1, .docs-hero h1 { font-weight: 780; font-stretch: 115%; letter-spacing: -.045em; }
+.docs-index-hero h1 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1; max-width: 16ch; margin-top: .8rem; }
+.docs-index-hero > p { max-width: 40rem; color: var(--muted); font-size: 1.1rem; margin-block: 1.4rem 2rem; }
+.docs-index__card h2 { font-weight: 700; font-stretch: 108%; letter-spacing: -.02em; }
+.docs-copy h2, .docs-copy h3 { font-weight: 720; font-stretch: 108%; letter-spacing: -.025em; }
+.docs-copy code { font-size: .8em; }
+code, pre, kbd, samp { font-stretch: 87.5%; }
+@media (max-width: 480px) { .site-nav__link[href='/docs/freshness'] { display: none; } }
+.docs-sidebar__link.is-active { color: var(--signal); }

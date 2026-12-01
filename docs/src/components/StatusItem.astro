@@ -1,0 +1,26 @@
+---
+// The status item, drawn like barsImage() and statusText() in Sources/StatusUI.swift:
+// a 26 x 16 pt template image with two 24 x 4 pt bars (top = first number), or
+// a small label plus a 12 pt monospaced value per number.
+import type { PlanRender } from '../data/renders';
+interface Props { plan: PlanRender; styleName: 'bars' | 'text'; class?: string }
+const { plan, styleName, class: extra } = Astro.props;
+const fill = (left: number) => Math.max(4, (24 * left) / 100);
+const label = plan.headline.map((h) => `${h.title}: ${h.left}% left`).join(', ');
+---
+{styleName === 'bars' ? (
+  <svg class:list={['si-bars', extra]} viewBox="0 0 26 16" role="img" aria-label={label}>
+    {plan.headline.map((h, i) => (
+      <g>
+        <rect x="1" y={3 + i * 6.5} width="24" height="4" rx="2" class="si-bars__track" />
+        <rect x="1" y={3 + i * 6.5} width={fill(h.left)} height="4" rx="2" class="si-bars__fill" style={`--w:${fill(h.left)}px`} />
+      </g>
+    ))}
+  </svg>
+) : (
+  <span class:list={['si-text', extra]} aria-label={label}>
+    {plan.headline.map((h, i) => (
+      <>{i > 0 && <span class="si-text__gap" aria-hidden="true" />}<span class="si-text__label" aria-hidden="true">{h.label}</span><span class="si-text__value" aria-hidden="true">{h.left}%</span></>
+    ))}
+  </span>
+)}

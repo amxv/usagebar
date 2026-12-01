@@ -1,0 +1,27 @@
+---
+import { release } from '../data/docs';
+interface Props { class?: string }
+const { class: extra } = Astro.props;
+// Let a narrow box wrap the command after a slash instead of mid-word.
+const wrapped = release.installCommand.split('/').join('/<wbr>');
+---
+<div class:list={['install', extra]} data-install>
+  <span class="install__prompt" aria-hidden="true">$</span>
+  <code class="install__cmd" set:html={wrapped} />
+  <button class="install__copy" type="button" data-copy={release.installCommand}><span data-copy-label>Copy</span></button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-install] [data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const label = button.querySelector('[data-copy-label]');
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+        if (label) label.textContent = 'Copied';
+      } catch {
+        if (label) label.textContent = 'Select it';
+      }
+      setTimeout(() => { if (label) label.textContent = 'Copy'; }, 1600);
+    });
+  });
+</script>

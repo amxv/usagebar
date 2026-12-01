@@ -190,6 +190,16 @@ defaults delete xyz.ashray.usagebar
 
 usagebar keeps nothing else; Claude Code's credential and files stay as they are.
 
+## Documentation
+
+The documentation site and landing page live in [`docs/`](docs/) (Astro with ZueDocs, built with
+Bun). The guides themselves are Markdown files in [`docs/src/content/docs/`](docs/src/content/docs/).
+To preview the site locally:
+
+```sh
+cd docs && bun install && bun run dev
+```
+
 ## License
 
 Apache License 2.0, see [LICENSE](LICENSE).

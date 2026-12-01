@@ -1,0 +1,34 @@
+---
+// Hero render: a Mac desktop with usagebar's item pressed and its menu open.
+import MacMenu from './MacMenu.astro';
+import StatusItem from './StatusItem.astro';
+import { plans } from '../data/renders';
+const plan = plans.max;
+---
+<figure class="scene" aria-label="usagebar open in the macOS menu bar on a Max plan">
+  <div class="scene__desk">
+    <div class="scene__bar">
+      <div class="scene__bar-left" aria-hidden="true"><b>Terminal</b><span>Shell</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div>
+      <div class="scene__bar-right">
+        <span class="scene__glyph scene__glyph--batt" aria-hidden="true"><i></i></span>
+        <span class="scene__glyph scene__glyph--cc" aria-hidden="true"><i></i><i></i></span>
+        <span class="scene__item is-pressed"><StatusItem plan={plan} styleName="bars" /></span>
+        <span class="scene__clock" aria-hidden="true">Wed 2 Dec&nbsp;&nbsp;9:41</span>
+      </div>
+    </div>
+    <div class="scene__menu-wrap"><MacMenu plan={plan} class="scene__menu" /></div>
+    <div class="scene__loupe" aria-hidden="true">
+      <span class="scene__loupe-zoom">The menu bar item at 6×</span>
+      <StatusItem plan={plan} styleName="bars" class="scene__loupe-bars" />
+      <span class="scene__loupe-tag">top · Weekly 82%<br />bottom · Weekly Fable 80%</span>
+    </div>
+    <div class="scene__term" aria-hidden="true">
+      <div class="scene__term-top"><i></i><i></i><i></i></div>
+      <p><span>~/app</span> $ claude</p>
+      <p class="dim">› tighten the retry logic in the sync worker</p>
+      <p class="dim">⏺ Reading src/sync/worker.ts</p>
+      <p class="dim">⏺ Editing src/sync/retry.ts<span class="caret"></span></p>
+    </div>
+  </div>
+  <figcaption>Render of the real menu from the app's layout code, with numbers from its test fixtures.</figcaption>
+</figure>

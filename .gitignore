@@ -3,3 +3,9 @@ tmp/
 .build/
 dist/
 .agents/gg/queue.md
+
+# Docs site (docs/)
+/docs/node_modules/
+/docs/dist/
+/docs/.astro/
+/docs/.vercel/
