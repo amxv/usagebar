@@ -28,7 +28,6 @@
   --font-sans: 'Archivo Variable', 'Helvetica Neue', sans-serif;
   --font-heading: 'Archivo Variable', 'Helvetica Neue', sans-serif;
   --font-mono: 'Martian Mono Variable', ui-monospace, Menlo, monospace;
-  --shadow-lg: 0 40px 90px -30px rgba(40, 33, 10, .35), 0 12px 30px -12px rgba(40, 33, 10, .18);
   /* macOS surfaces, used by the product renders */
   --mac-bar: rgba(246, 244, 238, .78);
   --mac-bar-ink: #1d1d1f;
@@ -61,7 +60,6 @@
   --code-button-line: #3f3d33;
   --code-button-ink: #c9c4b3;
   --code-button-strong: #ffffff;
-  --shadow-lg: 0 40px 90px -30px rgba(0, 0, 0, .8), 0 12px 30px -12px rgba(0, 0, 0, .5);
   --mac-bar: rgba(30, 30, 28, .72);
   --mac-bar-ink: #f5f5f7;
   --mac-menu: rgba(44, 44, 42, .9);
@@ -77,6 +75,7 @@ body { line-height: 1.6; font-stretch: 100%; }
 ::selection { background: var(--lvl-green); color: #0d1a10; }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
 .shell { width: min(1200px, calc(100% - 4rem)); }
+@media (max-width: 900px) { .shell { width: min(1200px, calc(100% - 2.4rem)); } }
 
 /* Header and footer */
 .site-header { border-bottom: 1px solid var(--line); }
@@ -94,13 +93,11 @@ body { line-height: 1.6; font-stretch: 100%; }
 .skip-link:focus { top: 1rem; }
 
 /* Shared bits */
-.kicker, .section-label { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .04em; text-transform: uppercase; font-weight: 500; color: var(--muted); }
+.section-label { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .04em; text-transform: uppercase; font-weight: 500; color: var(--muted); }
 .ub-button { display: inline-flex; align-items: center; gap: 1.4rem; min-height: 3rem; padding: .75rem 1.15rem; border-radius: .55rem; border: 1px solid var(--line); font-weight: 680; font-size: .92rem; text-decoration: none; transition: transform .18s ease, background .18s ease, color .18s ease; }
 .ub-button:hover { transform: translateY(-2px); text-decoration: none; }
 .ub-button--primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .ub-button--primary:hover { background: var(--lvl-green); border-color: var(--lvl-green); color: #0d1a10; }
-.ub-button--ghost { background: transparent; color: var(--ink); }
-.ub-button--ghost:hover { background: var(--surface); color: var(--signal); }
 
 /* Docs */
 .docs-index-hero { padding-block: 5rem 2.5rem; }

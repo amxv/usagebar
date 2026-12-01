@@ -2,10 +2,10 @@
 // The dropdown, laid out like buildMenu() in Sources/App.swift and LimitRowView
 // in Sources/StatusUI.swift: 280 pt wide, 54 pt rows, a 6 pt coloured bar.
 import { level, type PlanRender } from '../data/renders';
-interface Props { plan: PlanRender; class?: string }
-const { plan, class: extra } = Astro.props;
+interface Props { plan: PlanRender }
+const { plan } = Astro.props;
 ---
-<div class:list={['mac-menu', extra]} role="img" aria-label={`usagebar menu on a ${plan.name} plan: ${plan.rows.map((r) => `${r.title} ${r.left}% left`).join(', ')}`}>
+<div class="mac-menu" role="img" aria-label={`usagebar menu on a ${plan.name} plan: ${plan.rows.map((r) => `${r.title} ${r.left}% left`).join(', ')}`}>
   {plan.rows.map((row) => (
     <div class="mac-menu__row">
       <div class="mac-menu__row-head"><span>{row.title}</span><span class="mac-menu__num">{row.left}% left</span></div>

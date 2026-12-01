@@ -1,14 +1,12 @@
 ---
 import { release } from '../data/docs';
-interface Props { class?: string }
-const { class: extra } = Astro.props;
 // Let a narrow box wrap the command after a slash instead of mid-word.
 const wrapped = release.installCommand.split('/').join('/<wbr>');
 ---
-<div class:list={['install', extra]} data-install>
+<div class="install" data-install>
   <span class="install__prompt" aria-hidden="true">$</span>
   <code class="install__cmd" set:html={wrapped} />
-  <button class="install__copy" type="button" data-copy={release.installCommand}><span data-copy-label>Copy</span></button>
+  <button class="install__copy" type="button" data-copy={release.installCommand}><span data-copy-label aria-live="polite">Copy</span></button>
 </div>
 
 <script>

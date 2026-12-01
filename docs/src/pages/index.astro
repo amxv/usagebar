@@ -1,10 +1,8 @@
 ---
 import BaseLayout from 'zuedocs/layouts/BaseLayout.astro';
 import InstallCommand from '../components/InstallCommand.astro';
-import MenuBarScene from '../components/MenuBarScene.astro';
-import PlanSwitch from '../components/PlanSwitch.astro';
-import Budget from '../components/Budget.astro';
-import { primaryNav, release, siteConfig } from '../data/docs';
+import MenuBar from '../components/MenuBar.astro';
+import { primaryNav, siteConfig } from '../data/docs';
 import '../styles/global.css';
 ---
 
@@ -16,135 +14,14 @@ import '../styles/global.css';
 >
   <a class="skip-link" href="#content">Skip to content</a>
   <div id="content" class="lp">
-    <section class="shell lp-hero" aria-labelledby="hero-title">
-      <p class="kicker lp-rise">Free, open-source Mac menu bar app · for Claude Code</p>
-      <h1 id="hero-title" class="lp-rise">Glance up.<br /><span>See what's left.</span></h1>
-      <div class="lp-hero__row">
-        <p class="lp-hero__lede lp-rise">
-          usagebar keeps your Claude Code plan limits in the menu bar: two tiny bars that empty as you
-          work, with the same numbers <code>/usage</code> shows. Nothing new to sign in to. It uses the
-          login Claude Code already has.
-        </p>
-        <div class="lp-hero__cta lp-rise">
-          <InstallCommand />
-          <div class="lp-hero__links">
-            <a class="ub-button ub-button--ghost" href="/docs/install">Other ways to install <span aria-hidden="true">→</span></a>
-            <span class="lp-hero__facts">macOS 13+ · Apple silicon &amp; Intel · Pro or Max · v{release.version}</span>
-          </div>
-        </div>
-      </div>
-      <div class="lp-rise lp-rise--late"><MenuBarScene /></div>
-    </section>
-
-    <section class="lp-band" id="what-it-shows" aria-labelledby="shows-title">
-      <div class="shell lp-split">
-        <div class="lp-split__copy" data-reveal>
-          <p class="kicker">What the bar shows</p>
-          <h2 id="shows-title">Two numbers.<br />The two that matter on your plan.</h2>
-          <p>The menu bar always shows two numbers as <b>% left</b>. Hover for the exact figures, or switch the menu bar style to text if you'd rather read than glance.</p>
-          <ul class="lp-notes">
-            <li><b>Every limit, one click away.</b> The menu lists each window your plan reports, with % left, a coloured bar and when it resets.</li>
-            <li><b>Colour where it helps.</b> <span class="dot lvl-green"></span>plenty left, <span class="dot lvl-yellow"></span>under 25%, <span class="dot lvl-red"></span>under 10%.</li>
-            <li><b>Never a stale surprise.</b> The item dims once its numbers are more than 30 minutes old.</li>
-          </ul>
-          <a class="lp-link" href="/docs/what-the-bar-shows">What the bar shows on each plan <span aria-hidden="true">→</span></a>
-        </div>
-        <div data-reveal><PlanSwitch /></div>
-      </div>
-    </section>
-
-    <section class="shell lp-fresh" id="freshness" aria-labelledby="fresh-title">
-      <div class="lp-head" data-reveal>
-        <p class="kicker">How it stays fresh</p>
-        <h2 id="fresh-title">Updates when you work.<br /><span>Rests when you don't.</span></h2>
-        <p>usagebar doesn't poll on a timer. It watches Claude Code's own files for activity and reads your usage when something has actually changed.</p>
-      </div>
-      <ol class="lp-steps" data-reveal>
-        <li><span class="lp-steps__t">0 s</span><h3>You work in Claude Code</h3><p>Claude Code writes every response to its session transcript.</p></li>
-        <li><span class="lp-steps__t">+0 s</span><h3>usagebar notices</h3><p>One file-system watch on your Claude config folder. No polling, no proxy, no hooks to install.</p></li>
-        <li><span class="lp-steps__t">+1.5 s</span><h3>It lets the burst settle</h3><p>Then it reads the usage endpoint, the same one behind <code>/usage</code>.</p></li>
-        <li><span class="lp-steps__t">≈ +2.3 s</span><h3>The bar moves</h3><p>Measured on the author's Mac, when the last read was long enough ago.</p></li>
-      </ol>
-      <div class="lp-budget" data-reveal>
-        <div class="lp-budget__copy">
-          <h3>Why not just refresh every second?</h3>
-          <p>The usage endpoint is tightly rate-limited, and every Claude Code session on your account shares the same budget. The author measured roughly five reads per five minutes before it starts refusing. So usagebar spends that budget carefully:</p>
-          <ul>
-            <li>reads at most once every 75 seconds while you work</li>
-            <li>reuses reads Claude Code already made and saved, for free</li>
-            <li>backs off after a refusal and waits out <code>Retry-After</code></li>
-            <li>also checks on launch, on wake, when you open the menu, just after a limit resets, and every 15 minutes</li>
-          </ul>
-          <a class="lp-link" href="/docs/freshness">How freshness works <span aria-hidden="true">→</span></a>
-        </div>
-        <Budget />
-      </div>
-    </section>
-
-    <section class="lp-band lp-band--ink" id="your-mac" aria-labelledby="mac-title">
-      <div class="shell">
-        <div class="lp-head" data-reveal>
-          <p class="kicker">On your Mac</p>
-          <h2 id="mac-title">Uses the login you already have.<br /><span>Carefully.</span></h2>
-          <p>No new account, no API key, nothing to paste. usagebar reads Claude Code's own sign-in from your login Keychain (or its credentials file) and asks for the same numbers Claude Code shows.</p>
-        </div>
-        <div class="lp-ledger" data-reveal>
-          <div><p class="kicker">Reads</p><ul><li>Claude Code's credential, from the Keychain or <code>.credentials.json</code></li><li><code>.claude.json</code>, for usage Claude Code already fetched</li><li>File change events in the config folder, never their contents</li></ul></div>
-          <div><p class="kicker">Sends</p><ul><li><code>GET /api/oauth/usage</code> to api.anthropic.com</li><li>A token refresh, only when the save is proven</li></ul></div>
-          <div><p class="kicker">Writes</p><ul><li>A refreshed credential, back where it came from, every other field kept</li><li>Its own preferences: bar style, config folder, rate-limit backoff</li></ul></div>
-        </div>
-        <p class="lp-never" data-reveal><span>Never</span> sends a prompt · changes Claude Code's settings · proxies its traffic · logs, prints or shows a token</p>
-        <div class="lp-callout" data-reveal>
-          <div>
-            <h3>A token refresh that can't sign you out.</h3>
-            <p>A refresh token works once, so a refresh whose result can't be saved would sign Claude Code out. usagebar holds Claude Code's own locks, writes the unchanged credential back and checks it byte for byte, and only then refreshes. If any check fails, it sends nothing and waits for Claude Code to refresh instead.</p>
-          </div>
-          <a class="ub-button ub-button--primary" href="/docs/on-your-mac#token-refresh-and-why-it-cant-sign-you-out">Read the safety rules <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="shell lp-small" aria-labelledby="small-title">
-      <div class="lp-head" data-reveal>
-        <p class="kicker">Small on purpose</p>
-        <h2 id="small-title">Lighter than the thing it watches.</h2>
-      </div>
-      <dl class="lp-specs" data-reveal>
-        <div><dt>&lt; 300 KB</dt><dd>Native AppKit app. No dependencies, no Electron, no helper daemons.</dd></div>
-        <div><dt>≈ 0.05% CPU</dt><dd>While Claude Code is idle, measured on the author's Mac, with a 14 MB memory footprint.</dd></div>
-        <div><dt>1 command</dt><dd>The installer checks the release's SHA-256 before it installs anything. Run it again to update.</dd></div>
-        <div><dt>Start at Login</dt><dd>One toggle in the menu. The setting lives in macOS, under Login Items.</dd></div>
-        <div><dt>Apache-2.0</dt><dd>Read every line of it, or build it yourself with <code>./build.sh</code>.</dd></div>
-        <div><dt>Your config</dt><dd>Follows <code>CLAUDE_CONFIG_DIR</code>, even from your shell profile, or a folder you pin.</dd></div>
-      </dl>
-    </section>
-
-    <section class="lp-final" aria-labelledby="final-title">
-      <div class="shell">
-        <h2 id="final-title" data-reveal>Put your limits<br /><span>where you can see them.</span></h2>
-        <div data-reveal><InstallCommand class="install--big" /></div>
-        <div class="lp-final__links" data-reveal>
-          <a class="ub-button ub-button--primary" href="/docs">Read the docs <span aria-hidden="true">→</span></a>
-          <a class="ub-button ub-button--ghost" href={siteConfig.repoUrl}>View on GitHub <span aria-hidden="true">↗</span></a>
-        </div>
-        <p class="lp-final__fine">
-          usagebar is an unofficial tool, not made by or affiliated with Anthropic. It reads the same numbers as
-          Claude Code's <code>/usage</code> through an endpoint that is not publicly documented and may change
-          without notice. Needs macOS 13 or later and Claude Code signed in with a Pro or Max subscription.
-        </p>
-      </div>
-    </section>
+    <h1>A tiny Mac menu bar app that shows how much of your Claude Code plan is left.</h1>
+    <MenuBar />
+    <InstallCommand />
+    <p class="lp__needs">Free and open source. Needs macOS 13 or later and Claude Code on a Pro or Max plan.</p>
+    <p class="lp__links">
+      <a href="/docs">Docs</a>
+      <a href={siteConfig.repoUrl}>GitHub</a>
+    </p>
+    <p class="lp__note">Unofficial. Not made by or affiliated with Anthropic.</p>
   </div>
 </BaseLayout>
-
-<script>
-  const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    items.forEach((el) => el.classList.add('is-in'));
-  } else {
-    const io = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
-    }), { rootMargin: '0px 0px -8% 0px' });
-    items.forEach((el) => io.observe(el));
-  }
-</script>

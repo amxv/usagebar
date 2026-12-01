@@ -1,0 +1,15 @@
+---
+// The right end of a Mac menu bar with usagebar's item pressed and its menu
+// open, at actual size (1 CSS px per point).
+import MacMenu from './MacMenu.astro';
+import StatusItem from './StatusItem.astro';
+import { plan } from '../data/renders';
+---
+<figure class="menubar">
+  <div class="menubar__bar">
+    <span class="menubar__item"><StatusItem plan={plan} /></span>
+    <span class="menubar__clock" aria-hidden="true">Wed 2 Dec&nbsp;&nbsp;9:41</span>
+  </div>
+  <MacMenu plan={plan} />
+  <figcaption>Actual size, with example numbers.</figcaption>
+</figure>
