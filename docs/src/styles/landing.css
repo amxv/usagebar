@@ -36,7 +36,6 @@
 .mac-menu__item { position: relative; display: flex; align-items: center; height: 22px; margin: 0 5px; padding: 0 11px 0 15px; border-radius: 4px; white-space: nowrap; }
 .mac-menu__item.is-disabled { color: var(--mac-menu-muted); }
 .mac-menu__item kbd, .mac-menu__chev { margin-left: auto; font: inherit; color: var(--mac-menu-muted); }
-.mac-menu__check { position: absolute; left: 2px; font-size: .85em; font-weight: 700; }
 
 /* Install command */
 .install { display: flex; align-items: flex-start; gap: .7rem; width: fit-content; max-width: 100%; margin-inline: auto; padding: .35rem .35rem .35rem .95rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); text-align: left; }

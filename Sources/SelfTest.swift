@@ -2,7 +2,8 @@ import AppKit
 
 // `usagebar --self-test Tests`: fixture checks for the parser, the two-number
 // headline, Claude Code's cached copy, token rotation, refresh safety
-// rules, config-dir resolution, Retry-After and Start at Login state.
+// rules, config-dir resolution, Retry-After, Start at Login state and the
+// dropdown's layout.
 func selfTest(fixtures dir: String) -> Bool {
     var failures = 0
     func check(_ name: String, _ ok: Bool) {
@@ -89,6 +90,19 @@ func selfTest(fixtures dir: String) -> Bool {
     check("start at login: needs approval", StartAtLogin.state(.requiresApproval) == .needsApproval)
     check("start at login: not registered or not found is off",
           StartAtLogin.state(.notRegistered) == .off && StartAtLogin.state(.notFound) == .off)
+
+    // The dropdown: windows, Refresh Now, Configure (style, login, config dir), Quit.
+    let app = AppDelegate(engine: Engine(config: ClaudeConfig(configDir: dir)))
+    app.buildMenu()
+    func outline(_ menu: NSMenu?) -> [String] {
+        (menu?.items ?? []).map { $0.isSeparatorItem ? "-" : $0.title + ($0.keyEquivalent.isEmpty ? "" : " ⌘" + $0.keyEquivalent.uppercased()) }
+    }
+    check("menu: top level", outline(app.menu) == ["Waiting for usage…", "-", "Refresh Now ⌘R", "Configure", "-", "Quit usagebar ⌘Q"])
+    let configure = app.menu.items.first { $0.title == "Configure" }?.submenu
+    let items = outline(configure)
+    check("menu: Configure holds style, login and config dir", items.count == 4 && items[0] == "Menu Bar Style"
+          && items[1].hasPrefix("Start at Login") && items[2] == "-" && items[3].hasPrefix("Claude config: "))
+    check("menu: style choices", outline(configure?.items.first?.submenu) == BarStyle.allCases.map(\.title))
 
     print(failures == 0 ? "self-test passed" : "self-test: \(failures) failed")
     return failures == 0

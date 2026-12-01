@@ -17,17 +17,19 @@ curl -fsSL https://usagebar.ashray.xyz/install.sh | bash
 ```
 
 The script verifies the release checksum, installs `usagebar.app` into `~/Applications` and opens
-it. Run it again to update. Needs macOS 13+ and Claude Code signed in with a Pro or Max plan.
+it. Run it again to update. Needs an Apple silicon Mac on macOS 13+ and Claude Code signed in
+with a Pro or Max plan.
 Other install options: [Install](https://usagebar.ashray.xyz/docs/install).
 
 ## What it shows
 
-Two numbers, as % left, drawn as two tiny bars (or as text, via **Menu Bar Style**):
+Two numbers, as % left, drawn as two tiny bars (or as text, via **Configure → Menu Bar Style**):
 
 - Max plans: Weekly and Weekly Fable.
 - Pro plans: the 5-hour session and Weekly.
 
-The menu lists every usage window with its reset time, plus Refresh Now, Start at Login and Quit.
+The menu lists every usage window with its reset time, plus Refresh Now, a Configure submenu
+(Menu Bar Style, Start at Login, the Claude config folder) and Quit.
 
 ## How it works
 

@@ -56,7 +56,7 @@ Apps opened from Finder or at login don't inherit variables you export in your s
 
 `CLAUDE_SECURESTORAGE_CONFIG_DIR` and `CLAUDE_CODE_CUSTOM_OAUTH_URL` are honoured the way Claude Code honours them. With a custom OAuth server, usagebar never refreshes the token.
 
-The menu shows the folder in use on its **Claude config:** line. To pin one, quit usagebar first (`open` passes arguments only when it starts the app), then:
+The menu shows the folder in use on the **Claude config:** line under **Configure**. To pin one, quit usagebar first (`open` passes arguments only when it starts the app), then:
 
 ```sh
 open ~/Applications/usagebar.app --args --config-dir ~/my-claude-config   # remembered

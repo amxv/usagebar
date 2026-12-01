@@ -16,7 +16,7 @@ usagebar is a menu bar app, but its binary accepts a few flags. Run it from insi
 | `--once` | Makes one endpoint read through the real credential path and prints the result as JSON: the two headline numbers and every window with its % used, % left and reset time. Exits non-zero on a rate limit or sign-in problem. Works while the menu bar app is running. |
 | `--verbose` | Runs the menu bar app and logs activity, reads and bar updates to standard error. Only one copy of usagebar runs per user, so quit the menu bar copy first. |
 | `--config-dir <folder>` | Uses that Claude Code config folder, and remembers it for later launches. See [Which Claude config folder](/docs/on-your-mac#which-claude-config-folder). |
-| `--self-test <fixtures>` | Runs fixture and rule checks (usage parser, token handling, refresh safety, config folders, `Retry-After`, Start at Login) and exits. Use the repository's `Tests` folder. |
+| `--self-test <fixtures>` | Runs fixture and rule checks (usage parser, token handling, refresh safety, config folders, `Retry-After`, Start at Login, the menu's layout) and exits. Use the repository's `Tests` folder. |
 
 None of them print tokens.
 

@@ -9,11 +9,8 @@ usagebar is a single small macOS app. There is nothing to configure: once Claude
 
 ## What you need
 
-- macOS 13 or later, on Apple silicon or Intel.
+- A Mac with Apple silicon, on macOS 13 or later.
 - Claude Code, signed in with a Claude subscription (Pro or Max). usagebar uses that sign-in; it has no login of its own.
-
-> [!NOTE]
-> The Intel build is cross-compiled and has not been tested on an Intel Mac yet.
 
 ## Install with one command
 
@@ -23,7 +20,7 @@ curl -fsSL https://usagebar.ashray.xyz/install.sh | bash
 
 The script:
 
-1. picks the release for your Mac's CPU (it detects a shell running under Rosetta and still picks Apple silicon),
+1. checks that the Mac has Apple silicon (also from a shell running under Rosetta), and stops otherwise,
 2. downloads the archive and its SHA-256 checksum from GitHub Releases,
 3. stops, installing nothing, if the checksum does not match or the app's signature does not verify,
 4. installs `usagebar.app` into `~/Applications` and opens it.
@@ -52,7 +49,7 @@ Run the install command again. It fetches the latest release and replaces the ap
 
 ## Install by hand
 
-1. From the [releases page](https://github.com/amxv/usagebar/releases), download `usagebar-<version>-macos-<arm64|x86_64>.tar.gz` and the matching `.sha256` file. Use `arm64` on Apple silicon and `x86_64` on Intel.
+1. From the [releases page](https://github.com/amxv/usagebar/releases), download `usagebar-<version>-macos-arm64.tar.gz` and the matching `.sha256` file.
 2. Check the download:
 
    ```sh
@@ -81,7 +78,7 @@ git clone https://github.com/amxv/usagebar && cd usagebar
 open dist/usagebar.app        # or copy it into ~/Applications first
 ```
 
-`build.sh` calls `swiftc` directly (no Xcode project, no Swift Package Manager), optimizes for size, strips the binary and ad-hoc signs the app. `ARCH=x86_64 ./build.sh` cross-builds for Intel, and `scripts/release-assets.sh` builds both release archives and their checksums from a clean checkout.
+`build.sh` calls `swiftc` directly (no Xcode project, no Swift Package Manager), optimizes for size, strips the binary and ad-hoc signs the app. It builds for Apple silicon only. `scripts/release-assets.sh` builds the release archive and its checksum from a clean checkout.
 
 To check a build, run its self-test against the repository's fixtures:
 
@@ -92,4 +89,4 @@ dist/usagebar.app/Contents/MacOS/usagebar --self-test Tests
 ## Next
 
 - [What the bar shows](/docs/what-the-bar-shows) on your plan.
-- Turn on [Start at Login](/docs/start-at-login) so it is there after a restart.
+- Turn on [Start at Login](/docs/start-at-login) (under **Configure** in its menu) so it is there after a restart.

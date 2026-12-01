@@ -28,7 +28,7 @@ usagebar keeps one file-system watch (FSEvents) on the config folder. It sees th
 
 ### 2. Claude Code's own reads, for free
 
-Claude Code saves its own reads of the same endpoint into `.claude.json`. When that file changes, usagebar picks the numbers up, after checking they belong to the signed-in account. Such a read costs usagebar nothing, and it counts toward the budget: usagebar treats it as its own last read when spacing the next one. The menu shows `Claude Code cache` as the source when that is where the numbers came from.
+Claude Code saves its own reads of the same endpoint into `.claude.json`. When that file changes, usagebar picks the numbers up, after checking they belong to the signed-in account. Such a read costs usagebar nothing, and it counts toward the budget: usagebar treats it as its own last read when spacing the next one. Hovering over **Refresh Now** in the menu shows `Claude Code cache` as the source when that is where the numbers came from.
 
 ### 3. The endpoint, within budget
 

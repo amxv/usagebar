@@ -3,7 +3,7 @@ import ServiceManagement
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let engine: Engine
-    private let menu = NSMenu()
+    let menu = NSMenu()    // read by --self-test
     private var item: NSStatusItem!
     private var menuOpen = false
 
@@ -36,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if menuOpen { buildMenu() }
     }
 
-    private func buildMenu() {
+    func buildMenu() {
         menu.removeAllItems()
         let windows = engine.usage?.windows ?? []
         for window in windows {
@@ -46,15 +46,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if windows.isEmpty { menu.addItem(label(engine.usage == nil ? "Waiting for usage…" : "No limits reported")) }
         menu.addItem(.separator())
-        if let usage = engine.usage {
-            menu.addItem(label("Updated \(ago(Date().timeIntervalSince(usage.fetchedAt))) · \(engine.source)"))
-        }
+        // Only shown when something is wrong: why numbers are stale or Refresh is greyed out.
         if let problem = engine.problem { menu.addItem(label(problem)) }
         let blocked = engine.blockedUntil > Date()
         let refresh = action(engine.fetching ? "Refreshing…" : "Refresh Now", key: "r") { [weak self] in self?.engine.refreshNow() }
         refresh.isEnabled = !engine.fetching && !blocked
+        if let usage = engine.usage {
+            refresh.toolTip = "Updated \(ago(Date().timeIntervalSince(usage.fetchedAt))) from the \(engine.source)"
+        }
         menu.addItem(refresh)
+        let configure = NSMenuItem(title: "Configure", action: nil, keyEquivalent: "")
+        configure.submenu = configureMenu()
+        menu.addItem(configure)
         menu.addItem(.separator())
+        menu.addItem(action("Quit usagebar", key: "q") { NSApp.terminate(nil) })
+    }
+
+    // Configure submenu: Menu Bar Style, Start at Login and the config folder in use.
+    private func configureMenu() -> NSMenu {
+        let configure = NSMenu()
+        configure.autoenablesItems = false
         let styles = NSMenu()
         for style in BarStyle.allCases {
             let choice = action(style.title) { [weak self] in BarStyle.saved = style; self?.render() }
@@ -63,16 +74,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         let styleItem = NSMenuItem(title: "Menu Bar Style", action: nil, keyEquivalent: "")
         styleItem.submenu = styles
-        menu.addItem(styleItem)
+        configure.addItem(styleItem)
         let login = StartAtLogin.current
         let loginItem = action(login == .needsApproval ? "Start at Login (allow in System Settings…)" : "Start at Login") { [weak self] in
             self?.toggleStartAtLogin()
         }
         loginItem.state = login == .on ? .on : login == .needsApproval ? .mixed : .off
-        menu.addItem(loginItem)
-        menu.addItem(label("Claude config: " + (engine.config.dir as NSString).abbreviatingWithTildeInPath))
-        menu.addItem(.separator())
-        menu.addItem(action("Quit usagebar", key: "q") { NSApp.terminate(nil) })
+        configure.addItem(loginItem)
+        configure.addItem(.separator())
+        configure.addItem(label("Claude config: " + (engine.config.dir as NSString).abbreviatingWithTildeInPath))
+        return configure
     }
 
     private func toggleStartAtLogin() {

@@ -5,7 +5,7 @@ order: 6
 category: Reference
 ---
 
-Most problems show up as a line in usagebar's menu, under the time of the last update. Start there.
+Most problems show up as a line in usagebar's menu, just above **Refresh Now**. It only appears when something is wrong. Start there.
 
 ## The menu says…
 
@@ -18,7 +18,7 @@ usagebar has no numbers yet. It reads right after launch, so this normally lasts
 usagebar found no Claude Code sign-in for that config folder.
 
 - If you haven't signed in to Claude Code on this Mac, run `claude` and sign in.
-- If you use a custom config folder, check the **Claude config:** line in the menu. If it shows the wrong folder, see [Which Claude config folder](/docs/on-your-mac#which-claude-config-folder).
+- If you use a custom config folder, check the **Claude config:** line under **Configure** in the menu. If it shows the wrong folder, see [Which Claude config folder](/docs/on-your-mac#which-claude-config-folder).
 
 ### "Claude Code sign-in expired; run claude to sign in"
 
@@ -50,7 +50,7 @@ The endpoint's answer no longer has the shape usagebar understands. The endpoint
 
 ### "cannot watch …"
 
-usagebar couldn't set up its watch on the config folder. It won't notice Claude Code activity, but still reads on launch, on wake, when you open the menu and every 15 minutes. Check that the **Claude config:** line shows the folder Claude Code really uses.
+usagebar couldn't set up its watch on the config folder. It won't notice Claude Code activity, but still reads on launch, on wake, when you open the menu and every 15 minutes. Check that the **Claude config:** line under **Configure** shows the folder Claude Code really uses.
 
 ## The item is dimmed
 
@@ -58,7 +58,7 @@ The numbers are more than 30 minutes old. The menu's problem line says why.
 
 ## The numbers look stale or wrong
 
-- Check **Updated … · source** in the menu. `Claude Code cache` means the numbers came from Claude Code's own last read.
+- Hover over **Refresh Now** in the menu: the tooltip says how old the numbers are and where they came from. `Claude Code cache` means they came from Claude Code's own last read.
 - Choose **Refresh Now** (⌘R).
 - Usage from claude.ai or other machines shows up on the next read: usagebar reads at least every 15 minutes, and whenever Claude Code is active on this Mac.
 - If you use several Claude Code config folders, make sure usagebar watches the one you're using.
@@ -69,7 +69,7 @@ If you downloaded the archive with a browser, macOS blocks the first launch beca
 
 ## Start at Login doesn't stick
 
-If the menu shows **Start at Login (allow in System Settings…)**, approve usagebar under **System Settings → General → Login Items**. See [Start at Login](/docs/start-at-login).
+If **Configure** in the menu shows **Start at Login (allow in System Settings…)**, approve usagebar under **System Settings → General → Login Items**. See [Start at Login](/docs/start-at-login).
 
 ## See what usagebar is doing
 

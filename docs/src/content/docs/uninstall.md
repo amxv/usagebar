@@ -5,7 +5,7 @@ order: 8
 category: Reference
 ---
 
-1. In usagebar's menu, turn off **Start at Login**, then choose **Quit usagebar**.
+1. In usagebar's menu, turn off **Configure → Start at Login**, then choose **Quit usagebar**.
 2. Delete the app and its preferences:
 
    ```sh

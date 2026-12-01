@@ -5,7 +5,7 @@ order: 3
 category: Get started
 ---
 
-Choose **Start at Login** in usagebar's menu. A check mark shows it is on; choose it again to turn it off.
+In usagebar's menu, choose **Configure → Start at Login**. A check mark shows it is on; choose it again to turn it off.
 
 usagebar registers itself with macOS as a login item for the app bundle where it is installed. It does not keep this setting itself and installs no helper or launch agent, so you can also see and change it in **System Settings → General → Login Items**.
 

@@ -1,6 +1,8 @@
 ---
 // The dropdown, laid out like buildMenu() in Sources/App.swift and LimitRowView
 // in Sources/StatusUI.swift: 280 pt wide, 54 pt rows, a 6 pt coloured bar.
+// Menu Bar Style, Start at Login and the config folder sit in the Configure
+// submenu, shown closed here.
 import { level, type PlanRender } from '../data/renders';
 interface Props { plan: PlanRender }
 const { plan } = Astro.props;
@@ -14,12 +16,8 @@ const { plan } = Astro.props;
     </div>
   ))}
   <hr />
-  <div class="mac-menu__item is-disabled">Updated 12s ago · usage endpoint</div>
   <div class="mac-menu__item">Refresh Now<kbd>⌘R</kbd></div>
-  <hr />
-  <div class="mac-menu__item">Menu Bar Style<span class="mac-menu__chev" aria-hidden="true">›</span></div>
-  <div class="mac-menu__item"><span class="mac-menu__check" aria-hidden="true">✓</span>Start at Login</div>
-  <div class="mac-menu__item is-disabled">Claude config: ~/.claude</div>
+  <div class="mac-menu__item">Configure<span class="mac-menu__chev" aria-hidden="true">›</span></div>
   <hr />
   <div class="mac-menu__item">Quit usagebar<kbd>⌘Q</kbd></div>
 </div>

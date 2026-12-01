@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Installs usagebar from its GitHub release:
 #   curl -fsSL https://usagebar.ashray.xyz/install.sh | bash
-# Downloads the archive for this Mac's CPU and its .sha256, stops unless the
-# checksum matches, installs usagebar.app into ~/Applications and opens it.
+# Apple silicon Macs only. Downloads the arm64 archive and its .sha256, stops
+# unless the checksum matches, installs usagebar.app into ~/Applications and
+# opens it.
 # Options (environment variables):
 #   USAGEBAR_VERSION=0.2.0       a specific release instead of the latest
 #   USAGEBAR_INSTALL_DIR=<dir>   install somewhere other than ~/Applications
@@ -18,10 +19,9 @@ die() { printf '[usagebar] error: %s\n' "$*" >&2; exit 1; }
 [[ "$(uname -s)" == Darwin ]] || die "usagebar is a macOS app"
 major="$(sw_vers -productVersion | cut -d. -f1)"
 (( major >= 13 )) || die "usagebar needs macOS 13 or later"
-arch="$(uname -m)"
-# A shell running under Rosetta reports x86_64 on Apple silicon.
-[[ "$arch" == x86_64 && "$(sysctl -n sysctl.proc_translated 2>/dev/null || true)" == 1 ]] && arch=arm64
-[[ "$arch" == arm64 || "$arch" == x86_64 ]] || die "unsupported CPU: $arch"
+# hw.optional.arm64 is 1 on Apple silicon, also in a shell running under Rosetta.
+[[ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" == 1 ]] \
+  || die "usagebar runs on Apple silicon Macs only; nothing was installed"
 
 version="${USAGEBAR_VERSION:-}"
 version="${version#v}"
@@ -33,7 +33,7 @@ if [[ -z "$version" ]]; then
 fi
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "no usable release version (got '$version')"
 base="${USAGEBAR_DOWNLOAD_URL:-https://github.com/$REPO/releases/download/v$version}"
-asset="usagebar-$version-macos-$arch.tar.gz"
+asset="usagebar-$version-macos-arm64.tar.gz"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -71,7 +71,7 @@ rm -rf "$stage"
 ditto "$app" "$stage"
 rm -rf "$dest"
 mv "$stage" "$dest"
-say "installed usagebar $version ($arch) to $dest"
+say "installed usagebar $version to $dest"
 
 if [[ "${USAGEBAR_NO_LAUNCH:-0}" != 1 ]]; then
   open "$dest"

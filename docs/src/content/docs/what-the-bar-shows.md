@@ -22,7 +22,7 @@ Hover over the item for a tooltip that spells out each window's full name and % 
 
 ## Menu bar styles
 
-Choose under **Menu Bar Style** in usagebar's menu. The choice is remembered.
+Choose under **Configure → Menu Bar Style** in usagebar's menu. The choice is remembered.
 
 - **Fill Bars** (the default): two tiny stacked bars that fill with what's left. The top bar is the first number, the bottom bar the second. The bars follow the menu bar's light or dark tint like the system icons do.
 - **Percent Left**: the numbers as text, with a short label each, such as `W 82%  F 80%` on Max or `5h 63%  W 39%` on Pro.
@@ -39,10 +39,10 @@ Click the item for the full picture:
 
 - **Every reported window.** The 5-hour session, Weekly, Weekly Fable and any other model windows your account reports, each with its % left, a coloured bar and when it resets (a countdown plus the local time). A window your plan doesn't enforce is left out.
 - **Bar colours.** Green normally, yellow below 25% left, red below 10% left.
-- **Updated … · source.** How old the numbers are, and where they came from: `usage endpoint` (usagebar read them) or `Claude Code cache` (Claude Code read them and usagebar picked them up). See [How freshness works](/docs/freshness).
-- **A problem line**, when there is one, such as a rate limit. See [Troubleshooting](/docs/troubleshooting).
-- **Refresh Now** (⌘R). Reads right away, unless the endpoint has asked usagebar to wait; then it is greyed out until the wait is over.
-- **Menu Bar Style**: Fill Bars or Percent Left.
-- **Start at Login.** See [Start at Login](/docs/start-at-login).
-- **Claude config:** the Claude Code config folder in use, usually `~/.claude`. See [Which Claude config folder](/docs/on-your-mac#which-claude-config-folder).
+- **A problem line**, only when something is wrong, such as a rate limit or a sign-in that needs attention. It explains why the numbers are stale or Refresh Now is greyed out. See [Troubleshooting](/docs/troubleshooting).
+- **Refresh Now** (⌘R). Reads right away, unless the endpoint has asked usagebar to wait; then it is greyed out until the wait is over. Hover over it to see how old the numbers are and where they came from: `usage endpoint` (usagebar read them) or `Claude Code cache` (Claude Code read them and usagebar picked them up). See [How freshness works](/docs/freshness).
+- **Configure**, a submenu with:
+  - **Menu Bar Style**: Fill Bars or Percent Left.
+  - **Start at Login.** See [Start at Login](/docs/start-at-login).
+  - **Claude config:** the Claude Code config folder in use, usually `~/.claude`. See [Which Claude config folder](/docs/on-your-mac#which-claude-config-folder).
 - **Quit usagebar** (⌘Q).
