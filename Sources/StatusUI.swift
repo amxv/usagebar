@@ -3,8 +3,12 @@ import AppKit
 enum BarStyle: String, CaseIterable {
     case text, bars
     var title: String { self == .text ? "Percent Left" : "Fill Bars" }
+    // Fill bars unless the user picked a style in the menu.
+    static func stored(in defaults: UserDefaults) -> BarStyle {
+        BarStyle(rawValue: defaults.string(forKey: "barStyle") ?? "") ?? .bars
+    }
     static var saved: BarStyle {
-        get { BarStyle(rawValue: UserDefaults.standard.string(forKey: "barStyle") ?? "") ?? .text }
+        get { stored(in: .standard) }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: "barStyle") }
     }
 }

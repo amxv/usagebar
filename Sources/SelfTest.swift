@@ -76,6 +76,15 @@ func selfTest(fixtures dir: String) -> Bool {
     check("keychain service for a custom config dir", ClaudeConfig(dir: "/Users/ashray/.gg/claude", isDefault: false).keychainServices == ["Claude Code-credentials-423026d1"])
     check("keychain service for the default config dir", ClaudeConfig(dir: "/x/.claude", isDefault: true).keychainServices.first == "Claude Code-credentials")
     check("bars image", barsImage([82, nil]).isTemplate)
+    let suite = "usagebar-selftest-\(getpid())"
+    if let prefs = UserDefaults(suiteName: suite) {
+        check("style: fill bars by default", BarStyle.stored(in: prefs) == .bars)
+        prefs.set("text", forKey: "barStyle")
+        check("style: a saved choice wins", BarStyle.stored(in: prefs) == .text)
+        prefs.set("bogus", forKey: "barStyle")
+        check("style: unknown value falls back to bars", BarStyle.stored(in: prefs) == .bars)
+        prefs.removePersistentDomain(forName: suite)
+    }
 
     print(failures == 0 ? "self-test passed" : "self-test: \(failures) failed")
     return failures == 0

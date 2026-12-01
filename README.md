@@ -7,12 +7,13 @@ subscription is left.
 
 The menu bar always shows two numbers, as **% left**:
 
-- Plans with a Fable weekly limit (Max): `W 82%  F 80%`, Weekly (all models) and Weekly Fable.
-- Other plans (Pro): `5h 63%  W 39%`, the 5-hour session and Weekly.
+- Plans with a Fable weekly limit (Max): Weekly (all models) and Weekly Fable.
+- Other plans (Pro): the 5-hour session and Weekly.
 
-**Menu Bar Style** in the dropdown switches to a second look: two tiny stacked bars that fill with
-what's left (top bar = first number). The choice is remembered. The text dims when the numbers are
-more than 30 minutes old.
+By default they are drawn as two tiny stacked bars that fill with what's left (top bar = first
+number; hover for the exact numbers). **Menu Bar Style** in the dropdown switches to text instead,
+such as `W 82%  F 80%` (Max) or `5h 63%  W 39%` (Pro). The choice is remembered. The item dims
+when the numbers are more than 30 minutes old.
 
 The dropdown lists every reported window (5-hour, Weekly, Weekly Fable, other model windows) with
 its % left, a coloured bar (yellow below 25%, red below 10%), and when it resets. It also shows when
@@ -100,7 +101,7 @@ open dist/usagebar.app
 Command line flags:
 
 ```sh
-usagebar --self-test Tests       # fixture checks: Max/Fable, Pro, null windows, limits[] precedence, rotation, Retry-After
+usagebar --self-test Tests       # fixture checks: Max/Fable, Pro, null windows, limits[] precedence, rotation, Retry-After, default style
 usagebar --once                  # one endpoint read through the real credential path, printed as JSON
 usagebar --verbose               # run the menu bar app and log activity, reads and bar updates to stderr
 usagebar --config-dir <dir>      # use (and remember) a specific Claude config dir
