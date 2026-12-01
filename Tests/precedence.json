@@ -1,0 +1,15 @@
+{
+  "five_hour": {"utilization": 90, "resets_at": "2026-12-02T08:00:00+00:00"},
+  "seven_day": {"utilization": 80, "utilization_precise": 79.5, "resets_at": "2026-12-06T16:00:00+00:00"},
+  "seven_day_fable": {"utilization": 70, "resets_at": "2026-12-06T16:00:00+00:00"},
+  "model_scoped": [{"display_name": "Claude Fable", "utilization": 65, "resets_at": "2026-12-06T16:00:00+00:00"}],
+  "limits": [
+    {"kind": "session", "group": "session", "percent": 12, "resets_at": "2026-12-02T09:00:00+00:00", "scope": null},
+    {"kind": "weekly_all", "group": "weekly", "percent": 34, "percent_precise": 33.2, "resets_at": "2026-12-07T16:00:00+00:00", "scope": null},
+    {"kind": "weekly_scoped", "group": "weekly", "percent": 0, "resets_at": "2026-12-07T16:00:00+00:00",
+     "scope": {"model": {"display_name": "Fable 5.2"}}},
+    {"kind": "weekly_scoped", "group": "weekly", "percent": 5, "resets_at": "2026-12-07T16:00:00+00:00",
+     "scope": {"model": {"display_name": "Opus"}}},
+    {"kind": "monthly_spend", "group": "spend", "percent": 99, "resets_at": null, "scope": null}
+  ]
+}

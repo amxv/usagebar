@@ -1,0 +1,85 @@
+import AppKit
+
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    private let engine: Engine
+    private let menu = NSMenu()
+    private var item: NSStatusItem!
+    private var menuOpen = false
+
+    init(engine: Engine) { self.engine = engine; super.init() }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        menu.delegate = self
+        menu.autoenablesItems = false
+        item.menu = menu
+        engine.onChange = { [weak self] in self?.render() }
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) {
+            [weak self] _ in self?.engine.wake()
+        }
+        engine.start()
+        render()
+    }
+
+    func menuWillOpen(_ menu: NSMenu) { menuOpen = true; engine.menuOpened(); buildMenu() }
+    func menuDidClose(_ menu: NSMenu) { menuOpen = false }
+
+    private func render() {
+        guard let button = item?.button else { return }
+        let stale = engine.usage.map { Date().timeIntervalSince($0.fetchedAt) > 1800 } ?? true
+        renderStatus(button, usage: engine.usage, style: BarStyle.saved, stale: stale)
+        button.imagePosition = BarStyle.saved == .bars ? .imageOnly : .noImage
+        if let log = engine.log {
+            DispatchQueue.main.async { log("status item \(BarStyle.saved.rawValue): '\(button.attributedTitle.string)' frame \(button.window?.frame ?? .zero)") }
+        }
+        if menuOpen { buildMenu() }
+    }
+
+    private func buildMenu() {
+        menu.removeAllItems()
+        let windows = engine.usage?.windows ?? []
+        for window in windows {
+            let row = NSMenuItem()
+            row.view = LimitRowView(limit: window)
+            menu.addItem(row)
+        }
+        if windows.isEmpty { menu.addItem(label(engine.usage == nil ? "Waiting for usage…" : "No limits reported")) }
+        menu.addItem(.separator())
+        if let usage = engine.usage {
+            menu.addItem(label("Updated \(ago(Date().timeIntervalSince(usage.fetchedAt))) · \(engine.source)"))
+        }
+        if let problem = engine.problem { menu.addItem(label(problem)) }
+        let blocked = engine.blockedUntil > Date()
+        let refresh = action(engine.fetching ? "Refreshing…" : "Refresh Now", key: "r") { [weak self] in self?.engine.refreshNow() }
+        refresh.isEnabled = !engine.fetching && !blocked
+        menu.addItem(refresh)
+        menu.addItem(.separator())
+        let styles = NSMenu()
+        for style in BarStyle.allCases {
+            let choice = action(style.title) { [weak self] in BarStyle.saved = style; self?.render() }
+            choice.state = BarStyle.saved == style ? .on : .off
+            styles.addItem(choice)
+        }
+        let styleItem = NSMenuItem(title: "Menu Bar Style", action: nil, keyEquivalent: "")
+        styleItem.submenu = styles
+        menu.addItem(styleItem)
+        menu.addItem(label("Claude config: " + (engine.config.dir as NSString).abbreviatingWithTildeInPath))
+        menu.addItem(.separator())
+        menu.addItem(action("Quit usagebar", key: "q") { NSApp.terminate(nil) })
+    }
+
+    private func label(_ text: String) -> NSMenuItem {
+        let item = NSMenuItem(title: text, action: nil, keyEquivalent: "")
+        item.isEnabled = false
+        return item
+    }
+
+    private final class Box: NSObject { let run: () -> Void; init(_ run: @escaping () -> Void) { self.run = run } }
+    @objc private func runAction(_ sender: NSMenuItem) { (sender.representedObject as? Box)?.run() }
+    private func action(_ title: String, key: String = "", _ run: @escaping () -> Void) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: #selector(runAction(_:)), keyEquivalent: key)
+        item.target = self
+        item.representedObject = Box(run)
+        return item
+    }
+}

@@ -1,0 +1,17 @@
+{
+  "numStartups": 3,
+  "oauthAccount": {"accountUuid": "acct-1", "emailAddress": "someone@example.com"},
+  "cachedUsageUtilization": {
+    "fetchedAtMs": 1796159400170,
+    "accountUuid": "acct-1",
+    "utilization": {
+      "five_hour": null,
+      "seven_day": {"utilization": 18, "utilization_precise": 17.4, "resets_at": "2026-12-06T16:00:00.042294+00:00"},
+      "limits": [
+        {"kind": "weekly_all", "group": "weekly", "percent": 18, "percent_precise": 17.4, "resets_at": "2026-12-06T16:00:00.042294+00:00", "scope": null},
+        {"kind": "weekly_scoped", "group": "weekly", "percent": 20, "percent_precise": 19.4, "resets_at": "2026-12-06T16:00:00.042461+00:00",
+         "scope": {"model": {"display_name": "Fable"}}}
+      ]
+    }
+  }
+}
