@@ -11,7 +11,7 @@ export const siteConfig = {
 
 export const release = {
   version: '0.1.1',
-  installCommand: 'curl -fsSL https://raw.githubusercontent.com/amxv/usagebar/main/install.sh | bash',
+  installCommand: 'curl -fsSL https://usagebar.ashray.xyz/install.sh | bash',
   releasesUrl: 'https://github.com/amxv/usagebar/releases'
 } as const;
 

@@ -18,7 +18,7 @@ usagebar is a single small macOS app. There is nothing to configure: once Claude
 ## Install with one command
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/amxv/usagebar/main/install.sh | bash
+curl -fsSL https://usagebar.ashray.xyz/install.sh | bash
 ```
 
 The script:
@@ -43,7 +43,7 @@ Set these environment variables on the `bash` side of the pipe:
 For example:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/amxv/usagebar/main/install.sh | USAGEBAR_NO_LAUNCH=1 bash
+curl -fsSL https://usagebar.ashray.xyz/install.sh | USAGEBAR_NO_LAUNCH=1 bash
 ```
 
 ## Update

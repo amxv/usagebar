@@ -6,7 +6,7 @@ subscription is left.
 **Docs: https://usagebar.ashray.xyz**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/amxv/usagebar/main/install.sh | bash
+curl -fsSL https://usagebar.ashray.xyz/install.sh | bash
 ```
 
 The script verifies the release checksum, installs `usagebar.app` into `~/Applications` and opens

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs usagebar from its GitHub release:
-#   curl -fsSL https://raw.githubusercontent.com/amxv/usagebar/main/install.sh | bash
+#   curl -fsSL https://usagebar.ashray.xyz/install.sh | bash
 # Downloads the archive for this Mac's CPU and its .sha256, stops unless the
 # checksum matches, installs usagebar.app into ~/Applications and opens it.
 # Options (environment variables):
