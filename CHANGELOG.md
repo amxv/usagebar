@@ -2,6 +2,16 @@
 
 `scripts/release-mac.sh` publishes each section as the notes of its GitHub release.
 
+## 0.1.4
+
+- Nothing looks or works differently. usagebar is now built with a newer compiler (Swift 6.4.4), with stricter checks that its background work and its menu never touch the same data at the same time.
+
+Update by running the install command again:
+
+```bash
+curl -fsSL https://usagebar.ashray.xyz/install.sh | bash
+```
+
 ## 0.1.3
 
 - usagebar is now signed with its own certificate, which stays the same in every release. macOS sees each update as the same app, so approvals such as Start at Login carry over. This one update changes the signature, so macOS may ask you to approve something one more time.
