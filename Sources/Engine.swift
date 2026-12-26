@@ -6,17 +6,17 @@ import Foundation
 // refreshes its own usage cache, so one stream sees both signals.
 final class DirWatcher {
     private var stream: FSEventStreamRef?
-    private let handler: ([String]) -> Void
+    private let handler: @MainActor ([String]) -> Void
 
-    init?(dir: String, handler: @escaping ([String]) -> Void) {
+    init?(dir: String, handler: @escaping @MainActor ([String]) -> Void) {
         self.handler = handler
         var context = FSEventStreamContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(),
                                            retain: nil, release: nil, copyDescription: nil)
         let callback: FSEventStreamCallback = { _, info, count, paths, _, _ in
             guard let info else { return }
-            let watcher = Unmanaged<DirWatcher>.fromOpaque(info).takeUnretainedValue()
-            let list = unsafeBitCast(paths, to: NSArray.self) as? [String] ?? []
-            watcher.handler(Array(list.prefix(count)))
+            let handler = Unmanaged<DirWatcher>.fromOpaque(info).takeUnretainedValue().handler
+            let list = Array((unsafeBitCast(paths, to: NSArray.self) as? [String] ?? []).prefix(count))
+            MainActor.assumeIsolated { handler(list) }   // the stream's queue is .main
         }
         let flags = UInt32(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagNoDefer)
         guard let stream = FSEventStreamCreate(nil, callback, &context, [dir] as CFArray,
@@ -34,7 +34,9 @@ final class DirWatcher {
 // Decides when to read usage. Local file events are free; the endpoint is
 // not: measured, it allows about 5 reads per 5 minutes per token, shared
 // with Claude Code's own reads. Reads are spaced by `minGap` (leaving room
-// for Claude Code) and every 429 is honoured.
+// for Claude Code) and every 429 is honoured. State lives on the main actor;
+// the read itself blocks, so it runs on `work` with copies of what it needs.
+@MainActor
 final class Engine {
     static let minGap: TimeInterval = 75        // shortest spacing between our endpoint reads
     static let settle: TimeInterval = 1.5       // let a burst of transcript writes finish
@@ -50,11 +52,12 @@ final class Engine {
     }
     private(set) var fetching = false
     var onChange: () -> Void = {}
-    var log: ((String) -> Void)?                 // --verbose: event timeline, never credentials
+    var log: (@MainActor (String) -> Void)?      // --verbose: event timeline, never credentials
 
     private var gap = Engine.minGap              // widens after a 429, narrows after successes
     private var lastRead = Date.distantPast      // our last endpoint read, or Claude Code's
     private var rejectedToken: String?           // in memory only, never logged
+    private var pendingSave: PendingSave?        // a rotated credential still to be saved
     private var dirtySince: Date?                // first Claude Code activity not yet reflected
     private var timer: DispatchSourceTimer?
     private var timerDate = Date.distantFuture
@@ -163,15 +166,16 @@ final class Engine {
         dirtySince = nil
         lastRead = started
         onChange()
-        let config = self.config, rejected = self.rejectedToken
-        work.async {
-            let result = Engine.read(config, rejected: rejected)
-            DispatchQueue.main.async { self.finish(result, covered: covered) }
+        work.async { [config, rejectedToken, pendingSave] in
+            var pending = pendingSave
+            let result = Engine.read(config, rejected: rejectedToken, pending: &pending)
+            DispatchQueue.main.async { [pending] in self.finish(result, covered: covered, pending: pending) }
         }
     }
 
-    private func finish(_ result: FetchResult, covered: Date?) {
+    private func finish(_ result: FetchResult, covered: Date?, pending: PendingSave?) {
         fetching = false
+        pendingSave = pending
         switch result {   // never interpolate the result itself: it can carry a token
         case .usage: log?("endpoint read ok")
         case .rateLimited(let until): log?("endpoint read: rate limited until \(until)")
@@ -210,9 +214,9 @@ final class Engine {
     // once and retry, without ever looping. A credential that was rejected
     // is not used again until Claude Code stores a new one. When usagebar
     // can't refresh safely it waits for Claude Code to (read-only).
-    static func read(_ config: ClaudeConfig, rejected: String?) -> FetchResult {
+    nonisolated static func read(_ config: ClaudeConfig, rejected: String?, pending: inout PendingSave?) -> FetchResult {
         var token: String, note: String?
-        if case .unsaved(let kept)? = retryPendingSave(config) {
+        if case .unsaved(let kept)? = retryPendingSave(config, pending: &pending) {
             token = kept; note = unsavedNote
         } else {
             switch readCredential(config) {
@@ -222,7 +226,7 @@ final class Engine {
                 if credential.accessToken == rejected { return .signInNeeded(token: credential.accessToken, message: signInMessage) }
                 token = credential.accessToken
                 if credential.expired {
-                    switch renew(config, force: false, failing: token) {
+                    switch renew(config, force: false, failing: token, pending: &pending) {
                     case .token(let fresh, let why): token = fresh; note = why
                     case .stop(let result): return result
                     }
@@ -231,7 +235,7 @@ final class Engine {
         }
         let first = fetchUsage(token: token)
         guard case .signInNeeded = first else { return first.noting(note) }
-        switch renew(config, force: true, failing: token) {
+        switch renew(config, force: true, failing: token, pending: &pending) {
         case .token(let fresh, let why) where fresh != token: return fetchUsage(token: fresh).noting(why)
         case .token: return first
         case .stop(let result): return result
@@ -240,8 +244,9 @@ final class Engine {
 
     private enum Renewal { case token(String, note: String?), stop(FetchResult) }
 
-    private static func renew(_ config: ClaudeConfig, force: Bool, failing token: String) -> Renewal {
-        switch refreshCredential(config, force: force, staleToken: token) {
+    private nonisolated static func renew(_ config: ClaudeConfig, force: Bool, failing token: String,
+                                          pending: inout PendingSave?) -> Renewal {
+        switch refreshCredential(config, force: force, staleToken: token, pending: &pending) {
         case .rejected: return .stop(.signInNeeded(token: token, message: signInMessage))
         case .readOnly(let why):
             let message = "Waiting for Claude Code to refresh its sign-in (" + why + ")"

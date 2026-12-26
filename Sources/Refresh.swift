@@ -59,7 +59,8 @@ private func withLocks(_ config: ClaudeConfig, _ body: ([LockDir]) -> RefreshRes
 
 // Rotates an expired (or, with force, a rejected) token. Re-reads the
 // credential inside the locks, because Claude Code may already have rotated it.
-func refreshCredential(_ config: ClaudeConfig, force: Bool, staleToken: String? = nil) -> RefreshResult {
+// `pending` receives a rotated credential that could not be saved.
+func refreshCredential(_ config: ClaudeConfig, force: Bool, staleToken: String? = nil, pending: inout PendingSave?) -> RefreshResult {
     if config.customOAuth { return .readOnly("Claude Code uses a custom OAuth server") }
     return withLocks(config) { locks in
         let current: Credential
@@ -82,8 +83,9 @@ func refreshCredential(_ config: ClaudeConfig, force: Bool, staleToken: String? 
             return response.statusCode == 400 || response.statusCode == 401
                 ? .rejected : .failed("token endpoint returned HTTP \(response.statusCode)")
         }
-        guard let rotated = rotatedCredential(current.root, response: data, now: Date()) else { return .failed("invalid token response") }
-        return save(rotated, config: config, posted: current.refreshToken, source: current.source)
+        guard let rotated = rotatedCredential(current.root, response: data, now: Date()),
+              let oauth = rotated["claudeAiOauth"] as? [String: Any] else { return .failed("invalid token response") }
+        return save(oauth, config: config, posted: current.refreshToken, source: current.source, pending: &pending)
     }
 }
 
@@ -114,40 +116,41 @@ func rotatedCredential(_ root: [String: Any], response: Data, now: Date) -> [Str
     return updated
 }
 
-// A rotated credential whose save failed, in memory only.
-private struct PendingSave {
-    let store: String
-    let rotated: [String: Any]
-    let posted: String
-    let source: CredentialSource
-    var token: String { (rotated["claudeAiOauth"] as? [String: Any])?["accessToken"] as? String ?? "" }
+// A rotated credential whose save failed, in memory only. The Engine keeps
+// it between reads and lends it to the read that is running.
+struct PendingSave {
+    fileprivate let store: String
+    fileprivate let oauth: Data       // the rotated claudeAiOauth object, as JSON
+    fileprivate let posted: String
+    fileprivate let source: CredentialSource
 }
-private var pending: PendingSave?
 
 // Saves onto what is stored now (keeping any section written meanwhile),
 // only while it still holds the refresh token we posted: a credential that
 // Claude Code stored since then always wins.
-private func save(_ rotated: [String: Any], config: ClaudeConfig, posted: String, source: CredentialSource) -> RefreshResult {
+private func save(_ oauth: [String: Any], config: ClaudeConfig, posted: String, source: CredentialSource, pending: inout PendingSave?) -> RefreshResult {
     for attempt in 0..<3 {
         if attempt > 0 { usleep(200_000) }
         guard case .found(let stored) = readCredential(config) else { continue }
         guard stored.refreshToken == posted, stored.source == source else { pending = nil; return .notNeeded }
         guard stored.root["keychainOverflow"] == nil else { break }
         var root = stored.root
-        root["claudeAiOauth"] = rotated["claudeAiOauth"]
+        root["claudeAiOauth"] = oauth
         if let text = credentialText(root), storeCredential(text, to: source, fault: "final-write") { pending = nil; return .refreshed }
     }
-    let kept = PendingSave(store: config.storageDir + "|" + config.keychainService, rotated: rotated, posted: posted, source: source)
-    pending = kept
-    return .unsaved(token: kept.token)
+    pending = (try? JSONSerialization.data(withJSONObject: oauth)).map {
+        PendingSave(store: config.storageDir + "|" + config.keychainService, oauth: $0, posted: posted, source: source)
+    }
+    return .unsaved(token: oauth["accessToken"] as? String ?? "")
 }
 
 // Retries a pending save; .unsaved(token) while it is still pending, nil
 // when there is nothing (left) to save.
-func retryPendingSave(_ config: ClaudeConfig) -> RefreshResult? {
-    guard let saved = pending, saved.store == config.storageDir + "|" + config.keychainService else { return nil }
-    let result = withLocks(config) { _ in save(saved.rotated, config: config, posted: saved.posted, source: saved.source) }
-    if result == .busy { return .unsaved(token: saved.token) }
+func retryPendingSave(_ config: ClaudeConfig, pending: inout PendingSave?) -> RefreshResult? {
+    guard let saved = pending, saved.store == config.storageDir + "|" + config.keychainService,
+          let oauth = (try? JSONSerialization.jsonObject(with: saved.oauth)) as? [String: Any] else { return nil }
+    let result = withLocks(config) { _ in save(oauth, config: config, posted: saved.posted, source: saved.source, pending: &pending) }
+    if result == .busy { return .unsaved(token: oauth["accessToken"] as? String ?? "") }
     if case .unsaved = result { return result }
     return nil
 }

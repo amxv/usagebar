@@ -11,10 +11,13 @@ permissions:
 
 jobs:
   publish:
-    # usagebar needs Swift 6.2, which macos-15 does not select by default.
-    runs-on: macos-26
+    # The runner's default is Xcode 27.1.
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v6
+      - run: swift --version
       - name: Build, sign, test and publish
         env:
           GH_TOKEN: ${{ github.token }}

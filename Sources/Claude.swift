@@ -1,5 +1,6 @@
 import CommonCrypto
 import Foundation
+import os
 
 // Where Claude Code keeps its state, worked out the way Claude Code does
 // from CLAUDE_CONFIG_DIR, CLAUDE_SECURESTORAGE_CONFIG_DIR and
@@ -206,12 +207,15 @@ func retryDate(_ header: String?, now: Date) -> Date {
 
 func send(_ request: URLRequest) -> (Data, HTTPURLResponse?) {
     let done = DispatchSemaphore(value: 0)
-    var result: (Data, HTTPURLResponse?) = (Data(), nil)
+    // Set on URLSession's queue, read by the caller.
+    let result = OSAllocatedUnfairLock<(Data, HTTPURLResponse?)>(initialState: (Data(), nil))
     session.dataTask(with: request) { data, response, _ in
-        result = (data ?? Data(), response as? HTTPURLResponse); done.signal()
+        let answer = (data ?? Data(), response as? HTTPURLResponse)
+        result.withLock { $0 = answer }
+        done.signal()
     }.resume()
     done.wait()
-    return result
+    return result.withLock { $0 }
 }
 
 // Claude Code caches its own usage-endpoint reads in .claude.json. Adopt

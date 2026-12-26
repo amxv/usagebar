@@ -1,6 +1,7 @@
 import AppKit
 import ServiceManagement
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let engine: Engine
     let menu = NSMenu()    // read by --self-test
@@ -16,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.menu = menu
         engine.onChange = { [weak self] in self?.render() }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) {
-            [weak self] _ in self?.engine.wake()
+            [weak self] _ in MainActor.assumeIsolated { self?.engine.wake() }   // queue: .main
         }
         engine.start()
         render()

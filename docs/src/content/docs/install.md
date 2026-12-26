@@ -72,7 +72,7 @@ usagebar is signed with its own certificate, not notarized: there is no Apple De
 
 ## Build from source
 
-You need the Xcode command line tools (usagebar is built with Swift 6.2). There are no other dependencies.
+You need Xcode 27.3 or its command line tools (usagebar is built with Swift 6.4.4). There are no other dependencies.
 
 ```sh
 git clone https://github.com/amxv/usagebar && cd usagebar

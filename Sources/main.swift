@@ -22,7 +22,8 @@ let config = ClaudeConfig.resolve(override: argument("--config-dir"), remember: 
 // per window as JSON. Never prints credentials.
 if args.contains("--once") {
     fputs("config dir: \(config.dir)\nkeychain service: \(config.keychainService)\n", stderr)
-    switch Engine.read(config, rejected: nil) {
+    var pending: PendingSave?   // ends with this process
+    switch Engine.read(config, rejected: nil, pending: &pending) {
     case .usage(let usage, let note):
         if let note { fputs(note + "\n", stderr) }
         let rows = usage.windows.map { w -> [String: Any] in

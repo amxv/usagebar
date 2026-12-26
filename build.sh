@@ -25,7 +25,7 @@ cp "$root/Info.plist" "$app/Contents/Info.plist"
 if [[ ${#flags[@]} -gt 0 ]]; then
   plutil -replace CFBundleIdentifier -string xyz.ashray.usagebar.test "$app/Contents/Info.plist"
 fi
-swiftc -Osize -wmo -target arm64-apple-macos13.0 ${flags[@]+"${flags[@]}"} \
+swiftc -swift-version 6 -Osize -wmo -target arm64-apple-macos13.0 ${flags[@]+"${flags[@]}"} \
   -Xlinker -dead_strip -Xlinker -x \
   "$root"/Sources/*.swift -o "$app/Contents/MacOS/usagebar"
 strip -x "$app/Contents/MacOS/usagebar"

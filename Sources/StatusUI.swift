@@ -19,6 +19,7 @@ func levelColor(_ left: Double) -> NSColor {
 }
 
 // The status item shows exactly two numbers as % left.
+@MainActor
 func renderStatus(_ button: NSStatusBarButton, usage: Usage?, style: BarStyle, stale: Bool) {
     let pair = usage?.headline ?? [("W", nil), ("F", nil)]
     button.toolTip = pair.map { "\($0.window?.title ?? $0.label): \($0.window?.leftText ?? "–") left" }.joined(separator: "\n")

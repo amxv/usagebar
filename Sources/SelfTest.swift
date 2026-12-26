@@ -4,6 +4,7 @@ import AppKit
 // headline, Claude Code's cached copy, token rotation, refresh safety
 // rules, config-dir resolution, Retry-After, Start at Login state and the
 // dropdown's layout.
+@MainActor
 func selfTest(fixtures dir: String) -> Bool {
     var failures = 0
     func check(_ name: String, _ ok: Bool) {

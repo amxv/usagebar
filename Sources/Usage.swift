@@ -106,14 +106,11 @@ private func percent(_ precise: Any?, _ rounded: Any?) throws -> Double? {
     return nil
 }
 
-private let isoFractional: ISO8601DateFormatter = {
-    let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return f
-}()
-private let isoPlain = ISO8601DateFormatter()
-
 private func isoDate(_ value: Any?) throws -> Date? {
     guard let value, !(value is NSNull) else { return nil }
-    guard let text = value as? String, let date = isoFractional.date(from: text) ?? isoPlain.date(from: text) else {
+    let fractional = ISO8601DateFormatter()
+    fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    guard let text = value as? String, let date = fractional.date(from: text) ?? ISO8601DateFormatter().date(from: text) else {
         throw UsageError("usage reset is not an ISO timestamp")
     }
     return date
