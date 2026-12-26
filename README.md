@@ -16,7 +16,7 @@ subscription is left.
 curl -fsSL https://usagebar.ashray.xyz/install.sh | bash
 ```
 
-The script verifies the release checksum, installs `usagebar.app` into `~/Applications` and opens
+The script verifies the release checksum and usagebar's signing certificate, installs `usagebar.app` into `~/Applications` and opens
 it. Run it again to update. Needs an Apple silicon Mac on macOS 13+ and Claude Code signed in
 with a Pro or Max plan.
 Other install options: [Install](https://usagebar.ashray.xyz/docs/install).
@@ -48,7 +48,19 @@ documented and may change.
 ```sh
 ./build.sh                    # -> dist/usagebar.app (swiftc -Osize, ad-hoc signed)
 usagebar --self-test Tests    # fixture and rule checks
+Tests/installer.sh            # install, update and refused downloads, in a throwaway home
 ```
+
+## Release
+
+Set both bundle versions in `Info.plist` and the version in `docs/src/data/docs.ts`, add a section to
+`CHANGELOG.md`, then push the commit and its `vX.Y.Z` tag. GitHub Actions runs
+`scripts/release-mac.sh`, which builds, signs, tests and publishes. If no Mac runner starts, run
+`scripts/release-mac.sh X.Y.Z` on a Mac that has the key. Deploy `docs/` when the installer or docs change.
+
+Every release is signed with the one certificate in `signing/`. Its key is the
+`MACOS_SIGNING_KEY_BASE64` Actions secret and the Keychain item `amxv/usagebar release signing key`.
+Never replace either: macOS would treat usagebar as a new app and installed copies would refuse the update.
 
 The docs site lives in [`docs/`](docs/) (Astro + ZueDocs): `cd docs && bun install && bun run dev`.
 

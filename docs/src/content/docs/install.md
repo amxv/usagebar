@@ -22,7 +22,7 @@ The script:
 
 1. checks that the Mac has Apple silicon (also from a shell running under Rosetta), and stops otherwise,
 2. downloads the archive and its SHA-256 checksum from GitHub Releases,
-3. stops, installing nothing, if the checksum does not match or the app's signature does not verify,
+3. stops, installing nothing, if the checksum does not match or the app is not signed with usagebar's own certificate,
 4. installs `usagebar.app` into `~/Applications` and opens it.
 
 If a copy is already running from that same location, the script quits it before replacing it.
@@ -33,7 +33,7 @@ Set these environment variables on the `bash` side of the pipe:
 
 | Variable | Effect |
 | --- | --- |
-| `USAGEBAR_VERSION=0.1.1` | Install a specific release instead of the latest. |
+| `USAGEBAR_VERSION=0.1.3` | Install a specific release instead of the latest. Releases before 0.1.3 are not signed with the certificate, so the script refuses them. |
 | `USAGEBAR_INSTALL_DIR=<dir>` | Install somewhere other than `~/Applications`. |
 | `USAGEBAR_NO_LAUNCH=1` | Don't open the app afterwards. |
 
@@ -45,7 +45,9 @@ curl -fsSL https://usagebar.ashray.xyz/install.sh | USAGEBAR_NO_LAUNCH=1 bash
 
 ## Update
 
-Run the install command again. It fetches the latest release and replaces the app in place.
+Run the install command again. It fetches the latest release and replaces the app in place. If anything fails, the previous version is put back.
+
+Every release is signed with the same certificate, so macOS treats an update as the same app and keeps its approvals. Updating from 0.1.2 or earlier changes the signature once, so macOS may ask you to approve something one more time.
 
 ## Install by hand
 
@@ -66,7 +68,7 @@ Run the install command again. It fetches the latest release and replaces the ap
 
 ### "Apple could not verify" the first time you open it
 
-usagebar is ad-hoc signed, not notarized: there is no Apple Developer ID behind it. Files fetched with `curl` (including by the install script) are not quarantined, so they open normally. An archive downloaded with a browser is quarantined, and macOS blocks the first launch. Allow it once under **System Settings → Privacy & Security → Open Anyway**, or build it from source.
+usagebar is signed with its own certificate, not notarized: there is no Apple Developer ID behind it. Files fetched with `curl` (including by the install script) are not quarantined, so they open normally. An archive downloaded with a browser is quarantined, and macOS blocks the first launch. Allow it once under **System Settings → Privacy & Security → Open Anyway**, or build it from source.
 
 ## Build from source
 
@@ -78,7 +80,7 @@ git clone https://github.com/amxv/usagebar && cd usagebar
 open dist/usagebar.app        # or copy it into ~/Applications first
 ```
 
-`build.sh` calls `swiftc` directly (no Xcode project, no Swift Package Manager), optimizes for size, strips the binary and ad-hoc signs the app. It builds for Apple silicon only. `scripts/release-assets.sh` builds the release archive and its checksum from a clean checkout.
+`build.sh` calls `swiftc` directly (no Xcode project, no Swift Package Manager), optimizes for size, strips the binary and ad-hoc signs the app. It builds for Apple silicon only. `scripts/release-mac.sh` builds, signs and publishes a release from its pushed tag.
 
 To check a build, run its self-test against the repository's fixtures:
 
